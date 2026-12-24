@@ -416,15 +416,21 @@ elif page == "Night vs Day Analysis":
     st.dataframe(display_comparison, width="stretch", hide_index=True)
 
 # ============================================================
-# ============================================================
-
-# ============================================================
 # CITY PERFORMANCE
 # ============================================================
 
 elif page == "City Performance":
 
     st.header("🏙️ City Performance Analysis")
+
+    city_colors = {
+        "Bengaluru": "#a78bfa",
+        "Mumbai": "#22d3ee",
+        "Gurugram": "#fb923c",
+        "Hyderabad": "#4ade80"
+    }
+
+    # CITY FILTER
 
     st.subheader("Filter City")
 
@@ -434,10 +440,10 @@ elif page == "City Performance":
 
     selected_city = st.selectbox(
         "Select a City",
-        ["All Cities"] + available_cities
+        ["All Cities"] + available_cities,
+        key="city_performance_filter"
     )
 
-    # Filter city data
     if selected_city == "All Cities":
         city_gmv_filtered = city_gmv.copy()
         city_cm_filtered = city_cm.copy()
@@ -466,19 +472,23 @@ elif page == "City Performance":
             0, "Rank", range(1, len(city_gmv_display) + 1)
         )
 
+        bar_colors = [
+            city_colors.get(str(city), "#a78bfa")
+            for city in city_gmv_display["city"]
+        ]
+
         fig = px.bar(
             city_gmv_display,
             x="city",
             y="net_gmv",
-            color="city",
             text=city_gmv_display["net_gmv"].map(format_inr),
-            title="City-wise Net GMV",
-            color_discrete_sequence=[
-                "#a78bfa", "#22d3ee", "#fb923c", "#4ade80"
-            ]
+            title="City-wise Net GMV"
         )
 
-        fig.update_traces(textposition="outside")
+        fig.update_traces(
+            marker_color=bar_colors,
+            textposition="outside"
+        )
 
         fig.update_layout(
             xaxis_title="City",
@@ -486,20 +496,27 @@ elif page == "City Performance":
             showlegend=False
         )
 
-        st.plotly_chart(fig, width="stretch")
+        st.plotly_chart(
+            fig,
+            width="stretch",
+            key="city_performance_net_gmv_chart"
+        )
 
-        city_gmv_display["net_gmv"] = (
-            city_gmv_display["net_gmv"].map(format_inr)
+        city_gmv_table = city_gmv_display.copy()
+        city_gmv_table["net_gmv"] = (
+            city_gmv_table["net_gmv"].map(format_inr)
         )
 
         st.dataframe(
-            city_gmv_display,
+            city_gmv_table,
             width="stretch",
             hide_index=True
         )
 
     else:
-        st.error("Expected city and net_gmv columns in city_net_gmv.csv")
+        st.error(
+            "Expected city and net_gmv columns in city_net_gmv.csv"
+        )
 
     st.divider()
 
@@ -513,33 +530,53 @@ elif page == "City Performance":
 
     if {"city", cm_column}.issubset(city_cm_filtered.columns):
 
+        city_cm_display = city_cm_filtered.copy()
+
+        cm_colors = [
+            city_colors.get(str(city), "#a78bfa")
+            for city in city_cm_display["city"]
+        ]
+
         fig = px.bar(
-            city_cm_filtered,
+            city_cm_display,
             x="city",
             y=cm_column,
-            color=cm_column,
-            color_continuous_scale="RdYlGn",
-            title="Night Contribution Margin per Order",
-            text_auto=".2f"
+            text=city_cm_display[cm_column].map(
+                lambda value: f"₹{value:.2f}"
+            ),
+            title="Night Contribution Margin per Order"
         )
 
-        fig.add_hline(y=0, line_dash="dash", line_color="white")
+        fig.update_traces(
+            marker_color=cm_colors,
+            textposition="outside"
+        )
+
+        fig.add_hline(
+            y=0,
+            line_dash="dash",
+            line_color="white"
+        )
 
         fig.update_layout(
             xaxis_title="City",
-            yaxis_title="Contribution Margin (₹)"
+            yaxis_title="Contribution Margin (₹)",
+            showlegend=False
         )
 
-        st.plotly_chart(fig, width="stretch")
+        st.plotly_chart(
+            fig,
+            width="stretch",
+            key="city_performance_night_cm_chart"
+        )
 
-        city_cm_display = city_cm_filtered.copy()
-
-        city_cm_display[cm_column] = (
-            city_cm_display[cm_column].map(format_inr)
+        city_cm_table = city_cm_display.copy()
+        city_cm_table[cm_column] = (
+            city_cm_table[cm_column].map(format_inr)
         )
 
         st.dataframe(
-            city_cm_display,
+            city_cm_table,
             width="stretch",
             hide_index=True
         )
@@ -550,17 +587,29 @@ elif page == "City Performance":
             "in city_night_contribution_margin.csv"
         )
 
+    # --------------------------------------------------------
+    # CITY INSIGHT
+    # --------------------------------------------------------
+
     if selected_city == "All Cities":
         st.warning(
             "Hyderabad has the weakest night contribution margin "
             "at approximately -₹56.49 per night order."
         )
+
     elif selected_city == "Hyderabad":
         st.warning(
             "Hyderabad has a weak night contribution margin. "
             "Review its night operations carefully."
         )
 
+    else:
+        st.info(
+            f"Showing Net GMV and Night Contribution Margin "
+            f"for {selected_city}."
+        )
+
+# ============================================================
 # FREE DELIVERY EXPERIMENT
 # ============================================================
 
