@@ -1,0 +1,23 @@
+question,answer,query
+Q1 Delivered orders (all 16 weeks),316981,len(delivered)
+Q2 Rank 1 - Bengaluru net GMV,32123771.74,"city_gmv = since.groupby(""city"")[""gmv""].sum(); refund_city = refunds_since.groupby(""original_city"")[""gmv""].sum(); net_gmv = city_gmv.add(refund_city, fill_value=0).sort_values(ascending=False)"
+Q2 Rank 2 - Mumbai net GMV,29164027.49,"city_gmv = since.groupby(""city"")[""gmv""].sum(); refund_city = refunds_since.groupby(""original_city"")[""gmv""].sum(); net_gmv = city_gmv.add(refund_city, fill_value=0).sort_values(ascending=False)"
+Q2 Rank 3 - Gurugram net GMV,17017372.66,"city_gmv = since.groupby(""city"")[""gmv""].sum(); refund_city = refunds_since.groupby(""original_city"")[""gmv""].sum(); net_gmv = city_gmv.add(refund_city, fill_value=0).sort_values(ascending=False)"
+Q2 Rank 4 - Hyderabad net GMV,16815852.52,"city_gmv = since.groupby(""city"")[""gmv""].sum(); refund_city = refunds_since.groupby(""original_city"")[""gmv""].sum(); net_gmv = city_gmv.add(refund_city, fill_value=0).sort_values(ascending=False)"
+Q3 Night order share (%),16.89,len(night) / len(since) * 100
+Q4 Night AOV,475.08,"night[""gmv""].mean()"
+Q4 Day AOV,575.3,"day[""gmv""].mean()"
+Q5 Night on-time (%),80.31,"(night[""delivered_minutes""] <= night[""promised_minutes""]).mean() * 100"
+Q5 Day on-time (%),66.58,"(day[""delivered_minutes""] <= day[""promised_minutes""]).mean() * 100"
+Q6 Night contribution margin per order,-25.62,"night_financial[""contribution_margin""].mean()"
+Q6 Day contribution margin per order,94.88,"day_financial[""contribution_margin""].mean()"
+Q7 Worst city,Hyderabad,"city_cm = night_financial.groupby(""city"")[""contribution_margin""].mean().sort_values()"
+Q7 Worst city night contribution margin,-56.49,city_cm.iloc[0]
+Q8 Night repeat rate (%),85.72,(customer_night_orders >= 2).sum() / len(customer_night_orders) * 100
+Q9 Night refund rate (%),2.72,night_refund_gmv / night_gmv * 100
+Q9 Day refund rate (%),1.81,day_refund_gmv / day_gmv * 100
+Q10 Duplicate rows removed,3702,"raw[""order_id""].duplicated().sum()"
+Q11 Raw UTC timestamp rows,102224,"raw[""created_at""].astype(str).str.endswith(""Z"").sum()"
+Q12 Control night orders per assigned user,0.6501,"experiment_summary.loc[""control"", ""mean""]"
+Q12 Free-delivery night orders per assigned user,0.7467,"experiment_summary.loc[""free_delivery"", ""mean""]"
+Q12 Free-delivery relative lift (%),14.85,(free_mean - control_mean) / control_mean * 100

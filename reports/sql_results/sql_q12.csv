@@ -1,0 +1,3 @@
+experiment_group,avg_night_orders_per_user,total_night_orders,assigned_users,relative_lift_pct
+control,0.6501,13589.0,20902,14.85
+free_delivery,0.7467,15754.0,21098,14.85
