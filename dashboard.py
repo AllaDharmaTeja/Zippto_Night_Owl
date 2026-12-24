@@ -416,6 +416,9 @@ elif page == "Night vs Day Analysis":
     st.dataframe(display_comparison, width="stretch", hide_index=True)
 
 # ============================================================
+# ============================================================
+
+# ============================================================
 # CITY PERFORMANCE
 # ============================================================
 
@@ -423,15 +426,41 @@ elif page == "City Performance":
 
     st.header("🏙️ City Performance Analysis")
 
+    st.subheader("Filter City")
+
+    available_cities = sorted(
+        city_gmv["city"].dropna().astype(str).unique().tolist()
+    )
+
+    selected_city = st.selectbox(
+        "Select a City",
+        ["All Cities"] + available_cities
+    )
+
+    # Filter city data
+    if selected_city == "All Cities":
+        city_gmv_filtered = city_gmv.copy()
+        city_cm_filtered = city_cm.copy()
+    else:
+        city_gmv_filtered = city_gmv[
+            city_gmv["city"].astype(str) == selected_city
+        ].copy()
+
+        city_cm_filtered = city_cm[
+            city_cm["city"].astype(str) == selected_city
+        ].copy()
+
+    # --------------------------------------------------------
+    # NET GMV BY CITY
+    # --------------------------------------------------------
+
     st.subheader("Net GMV by City")
 
-    if {"city", "net_gmv"}.issubset(city_gmv.columns):
+    if {"city", "net_gmv"}.issubset(city_gmv_filtered.columns):
 
-        city_gmv_display = city_gmv.copy()
-
-        city_gmv_display = city_gmv_display.sort_values(
+        city_gmv_display = city_gmv_filtered.sort_values(
             "net_gmv", ascending=False
-        )
+        ).copy()
 
         city_gmv_display.insert(
             0, "Rank", range(1, len(city_gmv_display) + 1)
@@ -474,14 +503,18 @@ elif page == "City Performance":
 
     st.divider()
 
+    # --------------------------------------------------------
+    # NIGHT CONTRIBUTION MARGIN BY CITY
+    # --------------------------------------------------------
+
     st.subheader("Night Contribution Margin by City")
 
     cm_column = "contribution_margin_per_night_order"
 
-    if {"city", cm_column}.issubset(city_cm.columns):
+    if {"city", cm_column}.issubset(city_cm_filtered.columns):
 
         fig = px.bar(
-            city_cm,
+            city_cm_filtered,
             x="city",
             y=cm_column,
             color=cm_column,
@@ -499,7 +532,7 @@ elif page == "City Performance":
 
         st.plotly_chart(fig, width="stretch")
 
-        city_cm_display = city_cm.copy()
+        city_cm_display = city_cm_filtered.copy()
 
         city_cm_display[cm_column] = (
             city_cm_display[cm_column].map(format_inr)
@@ -517,12 +550,17 @@ elif page == "City Performance":
             "in city_night_contribution_margin.csv"
         )
 
-    st.warning(
-        "Hyderabad has the weakest night contribution margin "
-        "at approximately -₹56.49 per night order."
-    )
+    if selected_city == "All Cities":
+        st.warning(
+            "Hyderabad has the weakest night contribution margin "
+            "at approximately -₹56.49 per night order."
+        )
+    elif selected_city == "Hyderabad":
+        st.warning(
+            "Hyderabad has a weak night contribution margin. "
+            "Review its night operations carefully."
+        )
 
-# ============================================================
 # FREE DELIVERY EXPERIMENT
 # ============================================================
 
